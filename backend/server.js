@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import pool from './config/db.js'
+import studentRoutes from "./routes/studentRoutes.js";
 
 dotenv.config()
 
@@ -20,6 +21,7 @@ app.get('/', (req, res) => {
   res.json({
     message: 'School Management System API is running',
   })
+  app.use("/api/students", studentRoutes);
 })
 
 // Database connection test
