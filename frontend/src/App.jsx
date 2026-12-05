@@ -2,7 +2,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
 import Dashboard from './pages/Dashboard'
-
+import Students from './pages/Students'
 function Placeholder({ title }) {
   return (
     <div>
@@ -20,7 +20,7 @@ function App() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/students" element={<Placeholder title="Students" />} />
+          <Route path="/students" element={<Students />} />
           <Route path="/enrollments" element={<Placeholder title="Enrollments" />} />
           <Route path="/attendance" element={<Placeholder title="Attendance" />} />
           <Route path="/subjects" element={<Placeholder title="Subjects" />} />
