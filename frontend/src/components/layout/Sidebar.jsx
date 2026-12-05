@@ -1,4 +1,3 @@
-
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -23,6 +22,13 @@ const navigation = [
   { name: 'Academic Results', path: '/results', icon: ChartColumn },
   { name: 'Reports', path: '/reports', icon: FileBarChart },
 ]
+
+const linkClass = ({ isActive }) =>
+  `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
+    isActive
+      ? 'bg-blue-50 text-blue-700'
+      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+  }`
 
 export default function Sidebar() {
   return (
@@ -50,13 +56,7 @@ export default function Sidebar() {
               key={path}
               to={path}
               end={path === '/'}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`
-              }
+              className={linkClass}
             >
               <Icon size={19} />
               {name}
@@ -66,10 +66,10 @@ export default function Sidebar() {
       </div>
 
       <div className="border-t border-slate-100 p-4">
-        <div className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600">
+        <NavLink to="/settings" className={linkClass}>
           <Settings size={19} />
           Settings
-        </div>
+        </NavLink>
         <p className="mt-3 px-3 text-xs text-slate-400">
           Academic Year 2026–27
         </p>

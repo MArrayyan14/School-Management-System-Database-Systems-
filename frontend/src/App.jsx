@@ -3,7 +3,8 @@ import MainLayout from './components/layout/MainLayout'
 import Dashboard from './pages/Dashboard'
 import Students from './pages/Students'
 import Enrollments from './pages/Enrollments'
-
+import Attendance from './pages/Attendance'
+import SchoolCalendar from './pages/SchoolCalendar'
 function Placeholder({ title }) {
   return (
     <div>
@@ -23,7 +24,8 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/students" element={<Students />} />
           <Route path="/enrollments" element={<Enrollments />} />
-          <Route path="/attendance" element={<Placeholder title="Attendance" />} />
+          <Route path="/attendance" element={<Attendance />} />
+          <Route path="/settings" element={<SchoolCalendar />} />
           <Route path="/subjects" element={<Placeholder title="Subjects" />} />
           <Route path="/assessments" element={<Placeholder title="Assessments" />} />
           <Route path="/results" element={<Placeholder title="Academic Results" />} />
