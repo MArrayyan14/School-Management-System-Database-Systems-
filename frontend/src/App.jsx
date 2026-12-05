@@ -1,8 +1,9 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
 import Dashboard from './pages/Dashboard'
 import Students from './pages/Students'
+import Enrollments from './pages/Enrollments'
+
 function Placeholder({ title }) {
   return (
     <div>
@@ -21,7 +22,7 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/students" element={<Students />} />
-          <Route path="/enrollments" element={<Placeholder title="Enrollments" />} />
+          <Route path="/enrollments" element={<Enrollments />} />
           <Route path="/attendance" element={<Placeholder title="Attendance" />} />
           <Route path="/subjects" element={<Placeholder title="Subjects" />} />
           <Route path="/assessments" element={<Placeholder title="Assessments" />} />
