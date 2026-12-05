@@ -1,19 +1,22 @@
-
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import pool from './config/db.js'
-import studentRoutes from "./routes/studentRoutes.js";
+import apiRoutes from './routes/index.js'
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
 
 dotenv.config()
 
 const app = express()
 
 // Middleware
-app.use(cors({
-  origin: 'http://localhost:5173',
-}))
+// CORS_ORIGIN can hold several comma-separated origins, e.g.
+// CORS_ORIGIN=http://localhost:5173,http://localhost:4173
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
 
+app.use(cors({ origin: allowedOrigins }))
 app.use(express.json())
 
 // Basic route
@@ -21,7 +24,6 @@ app.get('/', (req, res) => {
   res.json({
     message: 'School Management System API is running',
   })
-  app.use("/api/students", studentRoutes);
 })
 
 // Database connection test
@@ -48,6 +50,13 @@ app.get('/api/health', async (req, res) => {
     })
   }
 })
+
+// Application API (students, attendance, results, reports ...)
+app.use('/api', apiRoutes)
+
+// 404 + central error handler (must be last)
+app.use(notFoundHandler)
+app.use(errorHandler)
 
 // Start server
 const PORT = process.env.PORT || 5000
