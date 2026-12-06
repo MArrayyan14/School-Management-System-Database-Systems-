@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, Search, Pencil, Trash2, X } from 'lucide-react'
 import { studentService, classSectionService } from '../services/studentService'
+import { useAuth } from '../context/AuthContext'
 
 const EMPTY_FORM = {
   registration_no: '',
@@ -46,6 +47,7 @@ function TextField({ label, name, type = 'text', required, value, error, onChang
 }
 
 export default function Students() {
+  const { adminOnly } = useAuth()
   const [students, setStudents] = useState([])
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 })
   const [sections, setSections] = useState([])
@@ -201,6 +203,7 @@ export default function Students() {
         </div>
         <button
           onClick={openCreate}
+          style={adminOnly}
           className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
         >
           <Plus size={16} /> Add student
@@ -310,7 +313,7 @@ export default function Students() {
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex justify-end gap-2" style={adminOnly}>
                         <button
                           onClick={() => openEdit(s)}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"

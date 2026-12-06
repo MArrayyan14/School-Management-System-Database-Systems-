@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import { classSectionService } from '../services/studentService'
 import {
   attendanceService,
@@ -69,8 +70,9 @@ function StatusButtons({ value, onChange }) {
 }
 
 function MarkAttendance({ sections, teachers }) {
+  const { user, isTeacher, adminOnly } = useAuth()
   const [sectionId, setSectionId] = useState('')
-  const [teacherId, setTeacherId] = useState('')
+  const [teacherId, setTeacherId] = useState(user?.teacher_id ? String(user.teacher_id) : '')
   const [date, setDate] = useState(todayLocal())
   const [roster, setRoster] = useState(null)
   const [records, setRecords] = useState({}) // { [enrollment_id]: { status, remarks } }
@@ -220,6 +222,7 @@ function MarkAttendance({ sections, teachers }) {
             className={inputClass}
             value={teacherId}
             onChange={(e) => setTeacherId(e.target.value)}
+            disabled={isTeacher}
           >
             <option value="">Select a teacher</option>
             {teachers.map((t) => (
@@ -249,6 +252,7 @@ function MarkAttendance({ sections, teachers }) {
               <span>This date is not in the school calendar, so attendance cannot be marked.</span>
               <button
                 onClick={addToCalendar}
+                style={adminOnly}
                 className="rounded-lg border border-orange-300 bg-white px-3 py-1 text-xs font-medium text-orange-800 hover:bg-orange-100"
               >
                 Add as instructional day
@@ -360,6 +364,7 @@ function MarkAttendance({ sections, teachers }) {
 }
 
 function History({ sections }) {
+  const { adminOnly } = useAuth()
   const [rows, setRows] = useState([])
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 })
   const [sectionId, setSectionId] = useState('')
@@ -507,6 +512,7 @@ function History({ sections }) {
                     <td className="px-5 py-3 text-right">
                       <button
                         onClick={() => remove(r)}
+                        style={adminOnly}
                         className="rounded-lg px-2 py-1 text-xs text-red-600 hover:bg-red-50"
                       >
                         Delete
@@ -547,7 +553,8 @@ function History({ sections }) {
 }
 
 export default function Attendance() {
-  const [tab, setTab] = useState('mark')
+  const { isDeptHead, writerOnly } = useAuth()
+  const [tab, setTab] = useState(isDeptHead ? 'history' : 'mark')
   const [sections, setSections] = useState([])
   const [teachers, setTeachers] = useState([])
   const [loadError, setLoadError] = useState(null)
@@ -584,7 +591,7 @@ export default function Attendance() {
       )}
 
       <div className="flex gap-2 border-b border-slate-200">
-        <button className={tabClass('mark')} onClick={() => setTab('mark')}>
+        <button className={tabClass('mark')} onClick={() => setTab('mark')} style={writerOnly}>
           Mark attendance
         </button>
         <button className={tabClass('history')} onClick={() => setTab('history')}>

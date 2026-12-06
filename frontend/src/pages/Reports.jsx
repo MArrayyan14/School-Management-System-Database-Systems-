@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import { Banner } from '../components/common/Ui'
+import { useAuth } from '../context/AuthContext'
 
 const YEAR = { name: 'academic_year', label: 'Academic year', placeholder: '2026-27' }
 const GRADE = { name: 'grade', label: 'Grade', placeholder: '9' }
@@ -200,6 +201,7 @@ function clean(obj) {
 }
 
 export default function Reports() {
+  const { isTeacher } = useAuth()
   const [activeKey, setActiveKey] = useState(REPORTS[0].key)
   const [draft, setDraft] = useState({})
   const [applied, setApplied] = useState({})
@@ -210,6 +212,8 @@ export default function Reports() {
   const [error, setError] = useState(null)
 
   const report = REPORTS.find((r) => r.key === activeKey)
+  const TEACHER_REPORTS = ['attendance-summary', 'section-attendance', 'assessment-performance']
+  const visibleReports = isTeacher ? REPORTS.filter((r) => TEACHER_REPORTS.includes(r.key)) : REPORTS
 
   useEffect(() => {
     let cancelled = false
@@ -276,7 +280,7 @@ export default function Reports() {
       </div>
 
       <div className="flex flex-wrap gap-2 border-b border-slate-200">
-        {REPORTS.map((r) => (
+        {visibleReports.map((r) => (
           <button
             key={r.key}
             onClick={() => switchTab(r.key)}

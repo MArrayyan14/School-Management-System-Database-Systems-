@@ -1,0 +1,27 @@
+/* Brand fonts and colours. Loaded from App.jsx. */
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-color: #f8fafc;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* The app was built with Tailwind's "blue" shades. Pointing them at the
+   maroon of The Academy's logo re-colours every page at once. */
+:root {
+  --color-blue-50: #fbf0f6;
+  --color-blue-100: #f6dfea;
+  --color-blue-200: #eebcd5;
+  --color-blue-500: #a82a74;
+  --color-blue-600: #8f1d5c;
+  --color-blue-700: #7b1650;
+  --color-blue-800: #661243;
+  --color-blue-900: #4d0e33;
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { resultService, assessmentService, subjectService } from '../services/assessmentService'
 import { classSectionService } from '../services/studentService'
 import { Banner } from '../components/common/Ui'
+import { useAuth } from '../context/AuthContext'
 
 function pctStyle(p) {
   if (p >= 75) return 'bg-green-50 text-green-700'
@@ -10,6 +11,7 @@ function pctStyle(p) {
 }
 
 export default function Results() {
+  const { adminOnly } = useAuth()
   const [rows, setRows] = useState([])
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 })
   const [assessments, setAssessments] = useState([])
@@ -185,6 +187,7 @@ export default function Results() {
                     <td className="px-5 py-3 text-right">
                       <button
                         onClick={() => remove(r)}
+                        style={adminOnly}
                         className="rounded-lg px-2 py-1 text-xs text-red-600 hover:bg-red-50"
                       >
                         Delete

@@ -4,11 +4,10 @@ import dotenv from 'dotenv'
 import pool from './config/db.js'
 import apiRoutes from './routes/index.js'
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
-
+import { install as installAuth } from './auth/index.js'
 dotenv.config()
 
 const app = express()
-
 // Middleware
 // CORS_ORIGIN can hold several comma-separated origins, e.g.
 // CORS_ORIGIN=http://localhost:5173,http://localhost:4173
@@ -50,7 +49,7 @@ app.get('/api/health', async (req, res) => {
     })
   }
 })
-
+installAuth(app)
 // Application API (students, attendance, results, reports ...)
 app.use('/api', apiRoutes)
 

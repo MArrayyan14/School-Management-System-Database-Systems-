@@ -13,6 +13,7 @@ import {
   FormButtons,
   inputClass,
 } from '../components/common/Ui'
+import { useAuth } from '../context/AuthContext'
 
 const TYPES = ['Quiz', 'Assignment', 'Midterm', 'Final', 'Project']
 
@@ -27,6 +28,7 @@ const EMPTY_FORM = {
 }
 
 export default function Assessments() {
+  const { adminOnly, writerOnly } = useAuth()
   const [rows, setRows] = useState([])
   const [sections, setSections] = useState([])
   const [subjects, setSubjects] = useState([])
@@ -178,6 +180,7 @@ export default function Assessments() {
         </div>
         <button
           onClick={() => openModal('create')}
+          style={adminOnly}
           className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
         >
           <Plus size={16} /> New assessment
@@ -277,12 +280,14 @@ export default function Assessments() {
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           to={`/assessments/${r.assessment_id}/marks`}
+                          style={writerOnly}
                           className="rounded-lg border border-blue-200 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50"
                         >
                           Enter marks
                         </Link>
                         <button
                           onClick={() => openModal('edit', r)}
+                          style={adminOnly}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
                           title="Edit"
                         >
@@ -290,6 +295,7 @@ export default function Assessments() {
                         </button>
                         <button
                           onClick={() => openModal('delete', r)}
+                          style={adminOnly}
                           className="rounded-lg p-2 text-red-500 hover:bg-red-50"
                           title="Delete"
                         >
