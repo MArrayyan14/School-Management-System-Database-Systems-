@@ -1,225 +1,148 @@
-# School Management System
+# Academia – School Management System
 
-A database-driven School Management System developed as a semester project for **CS 341 – Database Systems** at the Institute of Business Administration (IBA), Karachi.
+A database-driven School Management System built as a semester project for *CS 341 – Database Systems* at the Institute of Business Administration (IBA), Karachi.
 
-The system is designed to manage student academic records, enrollments, attendance, assessments, and other day-to-day school operations through a web-based application.
+It manages students, enrollments, attendance, assessments, results and reports, with role-based logins for *Administrators, **Teachers* and *Department Heads*.
 
-## Project Overview
+## Tech Stack
 
-The School Management System provides a centralized platform for managing school information and academic activities. It combines a PostgreSQL relational database with a Node.js and Express backend and a React frontend.
-
-The project focuses on database concepts and their practical implementation, including:
-- Relational database design and constraints
-- CRUD operations
-- SQL views
-- Stored procedures
-- Database triggers
-- Data validation and integrity
-- Backend API development
-- Frontend and backend integration
-
-## Technology Stack
-
-| Component | Technology |
+| Part | Technology |
 |---|---|
 | Frontend | React, Vite, Tailwind CSS |
 | Backend | Node.js, Express.js |
 | Database | PostgreSQL |
-| API Testing | Postman |
-| Version Control | Git and GitHub |
+| Auth | JWT (login ID + password) |
 
-## Main Features and Modules
+## Features
 
-The application includes the following modules:
-
-- **Student Management:** Maintain student records and profile information.
-- **Class and Section Management:** Manage class sections and their details.
-- **Enrollment Management:** Handle student enrollments and class assignments.
-- **Teacher Management:** Maintain teacher records.
-- **Subject Management:** Manage subjects offered by the school.
-- **Assessment Management:** Create and manage academic assessments.
-- **Academic Results:** Record and manage students' assessment results.
-- **Attendance Management:** Record and monitor student attendance.
-- **School Calendar:** Manage school days and attendance dates.
-- **Dashboard and Reports:** Display school statistics and provide academic and attendance information.
-
-## Database Implementation
-
-The PostgreSQL database is named `Dbs_Project`.
-
-The database includes the following main tables:
-
-- `student`
-- `class_section`
-- `teacher`
-- `subject`
-- `enrollment`
-- `assessment`
-- `academic_result`
-- `school_day`
-- `attendance`
-
-Additional database objects support data validation, reporting, and business rules.
-
-### Stored Procedures
-
-The database implements three stored procedures:
-
-- `record_attendance`
-- `save_academic_result`
-- `promote_student`
-
-### Triggers
-
-Three triggers enforce important business rules:
-
-- `trg_validate_academic_result`
-- `trg_validate_attendance_day`
-- `trg_validate_enrollment_capacity`
-
-### Views
-
-The database includes four views:
-
-- `vw_student_attendance`
-- `vw_low_attendance`
-- `vw_student_academic_history`
-- `vw_missing_attendance`
-
-A partial unique index also helps ensure that a student cannot have more than one active enrollment.
+- Student, teacher and department head management
+- Class sections, subjects and school calendar
+- Enrollments (new enrollment, status, parent contact, promote)
+- Daily attendance (mark and history)
+- Assessments, mark entry and academic results
+- Dashboard and reports (attendance summary, low attendance, academic history and more)
+- Auto-generated login ID and password for staff (shown once)
 
 ## Project Structure
 
-The repository is organized into the following main directories:
-
-```text
-School-Management-System-Database-Systems/
-│
-├── backend/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── queries/
-│   ├── routes/
-│   ├── scripts/
-│   └── utils/
-│
-├── frontend/
-│   └── React application
-│
-├── database/
-│   ├── 01_schema.sql
-│   ├── 02_seed_data.sql
-│   ├── 03_database_tests.sql
-│   └── 04_app_enhancements.sql
-│
-├── docs/
-│   ├── API_Documentation.md
-│   └── Query_Catalogue.md
-│
+text
+SMS_proj/
+├── backend/      Express API (controllers, routes, queries, auth)
+├── frontend/     React app (Vite)
+├── database/     SQL scripts (schema, seed data, tests, auth)
+├── docs/         API_Documentation.md, Query_Catalogue.md
 ├── .env.example
-├── .gitignore
 └── README.md
-```
 
-## Getting Started
 
-### Prerequisites
+## Prerequisites
 
-Make sure you have installed:
+- [Node.js](https://nodejs.org/) (v18 or newer)
+- [PostgreSQL](https://www.postgresql.org/) (with pgAdmin or psql)
+- [VS Code](https://code.visualstudio.com/) (or any editor)
 
-- [Node.js](https://nodejs.org/)
-- [PostgreSQL](https://www.postgresql.org/)
-- [Git](https://git-scm.com/)
-- A code editor such as [Visual Studio Code](https://code.visualstudio.com/)
+## Setup
 
-### 1. Clone the Repository
+### 1. Create the database
 
-```bash
-git clone https://github.com/MArrayyan14/School-Management-System-Database-Systems-.git
-cd School-Management-System-Database-Systems-
-```
+In pgAdmin or psql:
 
-### 2. Set Up the Database
-
-Create a PostgreSQL database named:
-
-```sql
+sql
 CREATE DATABASE "Dbs_Project";
-```
 
-Execute the SQL scripts in the appropriate order:
 
-1. `database/01_schema.sql`
-2. `database/02_seed_data.sql`
-3. `database/04_app_enhancements.sql`
-4. `database/03_database_tests.sql`
+Then run the scripts in database/ *in this order*:
 
-Run the scripts using pgAdmin or the PostgreSQL command-line tools.
+1. 01_schema.sql
+2. 02_seed_data.sql
+3. 04_app_enhancements.sql
+4. 05_auth.sql
+5. 03_database_tests.sql (optional, to verify the database)
 
-### 3. Configure the Backend
+### 2. Configure the backend
 
-Navigate to the backend directory:
+bash
+cd backend
+copy .env.example .env      # Windows (use: cp .env.example .env on Mac/Linux)
 
-```bash
+
+Open backend/.env and set your values:
+
+env
+PORT=5000
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=Dbs_Project
+DB_USER=postgres
+DB_PASSWORD=your_postgres_password
+CORS_ORIGIN=http://localhost:5173
+JWT_SECRET=any_long_random_string
+
+
+> Never commit .env to GitHub. It is already listed in .gitignore.
+
+### 3. Run the backend
+
+In a VS Code terminal (Ctrl + ~):
+
+bash
 cd backend
 npm install
 npm run dev
-```
 
-The backend health endpoint is:
 
-```text
-GET http://localhost:5000/api/health
-```
+Check it is working: open http://localhost:5000/api/health
 
-A successful response confirms that the backend and PostgreSQL database are connected.
+### 4. Run the frontend
 
-### 4. Run the Frontend
+Open a *second* terminal (click the + in the terminal panel):
 
-Open a separate terminal:
-
-```bash
+bash
 cd frontend
 npm install
 npm run dev
-```
 
-Vite will provide a local development URL, typically:
 
-```text
-http://localhost:5173
-```
+Open the URL Vite prints, usually *http://localhost:5173*.
 
-## Testing
+## Logging In
 
-The project includes SQL database tests to verify database behavior and constraints.
+The administrator account is created by database/05_auth.sql:
 
-Backend API endpoints were also tested using Postman.
+| Role | ID | Password |
+|---|---|---|
+| Administrator | admin | 1234 |
 
-The database testing script is:
+This is a development default. Change it before sharing or deploying the project.
 
-```text
-database/03_database_tests.sql
-```
+Teachers and Department Heads get their ID and password from the administrator: go to *Teachers* (or *Department Heads), then **Create login* or *New password*. The password is shown only once.
+
+## Roles
+
+| Role | Access |
+|---|---|
+| Administrator | Everything, including enrollments, class sections, subjects, calendar, teachers, department heads |
+| Teacher | Dashboard, students, attendance, assessments and marks, results, reports |
+| Department Head | Same as Teacher, but view-only for attendance and marks |
+
+## Database Objects
+
+- *Tables:* student, class_section, teacher, subject, enrollment, assessment, academic_result, school_day, attendance, app_user
+- *Stored procedures:* record_attendance, save_academic_result, promote_student
+- *Triggers:* trg_validate_academic_result, trg_validate_attendance_day, trg_validate_enrollment_capacity
+- *Views:* vw_student_attendance, vw_low_attendance, vw_student_academic_history, vw_missing_attendance
 
 ## Documentation
 
-Additional project documentation is available in the `docs/` directory:
+- docs/API_Documentation.md – all API endpoints
+- docs/Query_Catalogue.md – SQL queries used by the app
 
-- `API_Documentation.md` – Backend API endpoint documentation.
-- `Query_Catalogue.md` – Catalogue of important database queries.
+## Troubleshooting
 
-## Team
-
-**Institute of Business Administration (IBA), Karachi**
-
-**Course:** CS 341 – Database Systems  
-**Project:** School Management System
-
-**Team Members:**
-- Muhammad Arrayyan Asad
-- Sana Shakeel
-
-## Academic Project
-
-This application was developed as part of the CS 341 Database Systems course. It demonstrates the practical application of relational database concepts, SQL programming, backend development, and frontend integration in a school management scenario.
+| Problem | Fix |
+|---|---|
+| Dashboard says it could not load | Backend is not running. Start it with npm run dev in backend |
+| password authentication failed | Wrong DB_PASSWORD in backend/.env |
+| database "Dbs_Project" does not exist | Create the database (step 1) or fix DB_NAME |
+| CORS error in the browser | CORS_ORIGIN must match the frontend URL exactly |
+| Cannot sign in as admin | Run 05_auth.sql |
