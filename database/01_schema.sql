@@ -562,7 +562,7 @@ CREATE OR REPLACE VIEW vw_low_attendance AS
 SELECT *
 FROM vw_student_attendance
 WHERE total_instructional_days > 0
-  AND recorded_days = total_instructional_days
+  AND recorded_days > 0
   AND attendance_percentage < attendance_threshold;
 
 -- =========================================================
