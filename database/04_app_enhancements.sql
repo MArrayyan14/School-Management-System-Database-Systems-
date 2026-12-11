@@ -60,6 +60,54 @@ ON enrollment
 FOR EACH ROW
 EXECUTE FUNCTION validate_enrollment_capacity();
 
+CREATE OR REPLACE FUNCTION protect_school_day_with_attendance()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM attendance a
+        JOIN enrollment e     ON e.enrollment_id = a.enrollment_id
+        JOIN class_section cs ON cs.class_section_id = e.class_section_id
+        WHERE cs.academic_year = OLD.academic_year
+          AND a.attendance_date = OLD.school_date
+    ) THEN
+        IF TG_OP = 'DELETE' THEN
+            RAISE EXCEPTION
+                'Cannot delete % (%): attendance is already recorded on this day',
+                OLD.school_date, OLD.academic_year;
+        ELSE
+            RAISE EXCEPTION
+                'Cannot change % (%): attendance is already recorded on this day',
+                OLD.school_date, OLD.academic_year;
+        END IF;
+    END IF;
+
+    IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_school_day_delete ON school_day;
+CREATE TRIGGER trg_protect_school_day_delete
+BEFORE DELETE ON school_day
+FOR EACH ROW
+EXECUTE FUNCTION protect_school_day_with_attendance();
+
+-- Also stop a day with attendance from being made non-instructional or moved
+DROP TRIGGER IF EXISTS trg_protect_school_day_update ON school_day;
+CREATE TRIGGER trg_protect_school_day_update
+BEFORE UPDATE ON school_day
+FOR EACH ROW
+WHEN (
+    OLD.is_instructional IS TRUE AND (
+        NEW.is_instructional IS NOT TRUE
+        OR NEW.school_date   <> OLD.school_date
+        OR NEW.academic_year <> OLD.academic_year
+    )
+)
+EXECUTE FUNCTION protect_school_day_with_attendance();
 -- ------------------------------------------------------------
 -- 2. A student may have only ONE Active enrollment at a time.
 -- promote_student() already completes the old enrollment first,

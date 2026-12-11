@@ -24,18 +24,56 @@ const CHECK_MESSAGES = {
   chk_obtained_marks: 'obtained_marks cannot be negative',
   chk_attendance_status: 'status must be Present, Absent or Late',
 }
+// Shown when a DELETE is blocked by ON DELETE RESTRICT
+const FK_DELETE_MESSAGES = {
+  fk_enrollment_student:    'This student has enrollments and cannot be deleted. Withdraw the enrollment instead.',
+  fk_enrollment_section:    'This class section has enrollments and cannot be deleted.',
+  fk_assessment_section:    'This class section has assessments and cannot be deleted.',
+  fk_assessment_subject:    'This subject is used by assessments and cannot be deleted.',
+  fk_assessment_teacher:    'This teacher has created assessments and cannot be deleted.',
+  fk_result_enrollment:     'This enrollment has results and cannot be deleted.',
+  fk_result_assessment:     'This assessment already has results and cannot be deleted.',
+  fk_attendance_enrollment: 'This enrollment has attendance records and cannot be deleted.',
+  fk_attendance_teacher:    'This teacher has marked attendance and cannot be deleted.',
+}
 
+// Shown when an INSERT/UPDATE points at a row that doesn't exist
+const FK_REFERENCE_MESSAGES = {
+  fk_enrollment_student:    'The selected student does not exist.',
+  fk_enrollment_section:    'The selected class section does not exist.',
+  fk_assessment_section:    'The selected class section does not exist.',
+  fk_assessment_subject:    'The selected subject does not exist.',
+  fk_assessment_teacher:    'The selected teacher does not exist.',
+  fk_result_enrollment:     'The selected enrollment does not exist.',
+  fk_result_assessment:     'The selected assessment does not exist.',
+  fk_attendance_enrollment: 'The selected enrollment does not exist.',
+  fk_attendance_teacher:    'The selected teacher does not exist.',
+}
 /** Translates a PostgreSQL error into an AppError (or null if unknown). */
 function mapPgError(err) {
   const details = { constraint: err.constraint, table: err.table }
   switch (err.code) {
     case '23505': // unique_violation
       return new AppError(409, 'DUPLICATE', UNIQUE_MESSAGES[err.constraint] || 'Duplicate value', details)
-    case '23503': // foreign_key_violation
+      case '23001': // restrict_violation (ON DELETE RESTRICT)
+      return new AppError(
+        409, 'IN_USE',
+        FK_DELETE_MESSAGES[err.constraint] || 'This record is in use by other records and cannot be deleted',
+        details
+      )
+      case '23503': // foreign_key_violation
       if (/is still referenced/i.test(err.detail || '')) {
-        return new AppError(409, 'IN_USE', 'This record is referenced by other records and cannot be deleted', details)
+        return new AppError(
+          409, 'IN_USE',
+          FK_DELETE_MESSAGES[err.constraint] || 'This record is in use by other records and cannot be deleted',
+          details
+        )
       }
-      return new AppError(400, 'INVALID_REFERENCE', 'A referenced record does not exist', { ...details, detail: err.detail })
+      return new AppError(
+        400, 'INVALID_REFERENCE',
+        FK_REFERENCE_MESSAGES[err.constraint] || 'A referenced record does not exist',
+        { ...details, detail: err.detail }
+      )
     case '23514': // check_violation
       return new AppError(400, 'CHECK_VIOLATION', CHECK_MESSAGES[err.constraint] || 'A value violates a database rule', details)
     case '23502': // not_null_violation
@@ -73,10 +111,15 @@ export function errorHandler(err, req, res, next) {
     mapped = new AppError(400, 'INVALID_JSON', 'Request body is not valid JSON')
   }
 
-  if (!mapped) {
+    if (!mapped) {
     console.error('Unhandled error:', err)
-    const body = { code: 'INTERNAL_ERROR', message: 'Something went wrong on the server' }
-    if (process.env.NODE_ENV !== 'production') body.debug = err.message
+    const isDev = process.env.NODE_ENV !== 'production'
+    const body = {
+      code: 'INTERNAL_ERROR',
+      message: isDev
+        ? `Server error: ${err.message}${err.code ? ` (code ${err.code})` : ''}`
+        : 'Something went wrong on the server',
+    }
     return res.status(500).json({ success: false, error: body })
   }
 

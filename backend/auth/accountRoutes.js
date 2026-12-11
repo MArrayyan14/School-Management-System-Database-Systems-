@@ -67,7 +67,7 @@ function dbError(res, err, next) {
   if (err.code === '23505') {
     return fail(res, 409, 'DUPLICATE', 'A record with this email or login ID already exists.')
   }
-  if (err.code === '23503') {
+    if (err.code === '23503' || err.code === '23001') {
     return fail(
       res,
       409,
